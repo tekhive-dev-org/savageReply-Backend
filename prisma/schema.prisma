@@ -1,0 +1,126 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+enum MessageRole {
+  user
+  assistant
+  system
+}
+
+enum Plan {
+  FREE
+  PRO
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  EXPIRED
+  CANCELLED
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  password     String
+  username     String   @unique
+
+  role         UserRole @default(USER)
+
+  dailyMessages Int      @default(0)
+  plan          Plan     @default(FREE)
+  subscription  Subscription?
+
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  conversations Conversation[]
+  refreshTokens RefreshToken[]
+
+  @@index([email])
+  @@index([username])
+}
+
+model Subscription {
+  id                String               @id @default(cuid())
+
+  userId            String               @unique
+  user              User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  plan              Plan
+  status            SubscriptionStatus   @default(ACTIVE)
+
+  startDate         DateTime             @default(now())
+  endDate           DateTime
+
+  paymentReference  String?
+
+  createdAt         DateTime             @default(now())
+  updatedAt         DateTime             @updatedAt
+}
+
+model Conversation {
+  id          String    @id @default(cuid())
+
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  title       String?
+
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  messages    Message[]
+  @@index([userId])
+}
+
+model RefreshToken {
+  id          String   @id @default(cuid())
+
+  token       String   @unique
+
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  expiresAt   DateTime
+
+  createdAt   DateTime @default(now())
+
+  revoked     Boolean  @default(false)
+
+  @@index([userId])
+}
+
+model Message {
+  id              String    @id @default(cuid())
+
+  conversationId  String
+  conversation    Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  role            MessageRole
+  content         String
+
+  tone            String?
+  style           String?
+
+  createdAt       DateTime @default(now())
+
+  @@index([conversationId])
+}
+
