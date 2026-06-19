@@ -4,16 +4,11 @@ import { AuthRequest } from "../middleware/auth.middleware";
 
 
 export class SubscriptionController {
-  static async upgradeToPro(
-    req: AuthRequest,
-    res: Response
-  ) {
+  
+  static async upgradeToPro(req: AuthRequest, res: Response) {
     const userId = req.user.id;
 
-    const subscription =
-      await SubscriptionService.upgradeToPro(
-        userId
-      );
+    const subscription = await SubscriptionService.upgradeToPro(userId);
 
     return res.status(200).json({
       success: true,

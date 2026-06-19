@@ -16,6 +16,12 @@ export const registerSchema = z.object({
     .max(100),
 });
 
+export const verifyEmailSchema = z.object({
+  token: z
+    .string()
+    .min(1, "Verification token is required"),
+});
+
 export const loginSchema = z.object({
   email: z
     .string()
@@ -26,6 +32,4 @@ export const loginSchema = z.object({
     .min(6, "Password must be at least 6 characters"),
 });
 
-export const refreshSchema = z.object({
-  refreshToken: z.string(),
-});
+// export const refreshSchema = z.object({ refreshToken: z.string() });

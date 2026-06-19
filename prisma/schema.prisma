@@ -35,26 +35,48 @@ enum SubscriptionStatus {
   CANCELLED
 }
 
+enum AuthProvider {
+  LOCAL
+  GOOGLE
+}
+
+
 model User {
   id           String   @id @default(cuid())
   email        String   @unique
-  password     String
+  password     String?
   username     String   @unique
 
   role         UserRole @default(USER)
+  imageUrl     String?
 
   dailyMessages Int      @default(0)
   plan          Plan     @default(FREE)
   subscription  Subscription?
+
+  isVerified   Boolean  @default(false)
+  provider     AuthProvider @default(LOCAL)
 
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
   conversations Conversation[]
   refreshTokens RefreshToken[]
+  verificationTokens VerificationToken[]
 
   @@index([email])
   @@index([username])
+}
+
+model VerificationToken {
+  id        String   @id @default(cuid())
+
+  token     String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  expiresAt DateTime
+  createdAt DateTime @default(now())
 }
 
 model Subscription {
